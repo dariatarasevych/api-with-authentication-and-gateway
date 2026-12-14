@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { fastify } from './server.js';
 import { signToken } from './jwt.js';
 
+process.env.JWT_SECRET ||= 'test-secret';
+process.env.EXTERNAL_API_URL ||= 'https://example.com';
+
 //1. valid token -> server allows request and returns stub(data)
 test('GET /api/products works with stubbed fetch', async (t) => {
     t.mock.method(globalThis, 'fetch', async () => ({
+        ok: true,
         status: 200,
         json: async () => ({data: ['phone']})
     }));
