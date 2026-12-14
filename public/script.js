@@ -222,5 +222,3 @@ if(savedToken) {
 } else {
     showLogin();
 }
-
-// loadPageProducts(currentPage);
