@@ -27,7 +27,7 @@ test('verifyToken returns null for fake payload', () => {
 
     const parts = token.split('.');
     const fakePayload = Buffer.from(JSON.stringify({login: 'someone', exp: 9999})).toString('base64url');
-    const fakeToken = `${parts[0]}.${fakePayload}${parts[2]}`;
+    const fakeToken = `${parts[0]}.${fakePayload}.${parts[2]}`;
 
     const result = verifyToken(fakeToken, SECRET, 1500);
     assert.equal(result, null);
