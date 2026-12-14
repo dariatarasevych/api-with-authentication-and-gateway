@@ -3,7 +3,6 @@ import path from 'node:path';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { signToken, verifyToken} from './jwt.js';
-import { error } from 'node:console';
 
 const fastify = Fastify ({logger: true});
 
@@ -55,4 +54,7 @@ fastify.get('/api/*', {preHandler:requireAuth}, async(request, reply) => {
     }
 });
 
-await fastify.listen({port: 3000});
+export {fastify};
+if(process.argv[1] === import.meta.filename) {
+    await fastify.listen({port: 3000});
+}
