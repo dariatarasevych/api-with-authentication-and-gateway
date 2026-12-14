@@ -1,3 +1,16 @@
+const TOKEN_KEY = 'jwt_token';
+
+const loginSection = document.getElementById('login-section');
+const loginForm = document.getElementById('login-form');
+const loginInput = document.getElementById('login-input');
+const passwordInput = document.getElementById('password-input');
+const loginError = document.getElementById('login-error');
+
+const appContent = document.getElementById('app-content');
+const userBar = document.getElementById('user-bar');
+const userLoginEl = document.getElementById('user-login');
+const logoutBtn = document.getElementById('logout-btn');
+
 const container = document.getElementById('products');
 const pagination = document.getElementById('pagination');
 const prevButton = pagination.querySelectorAll('.btn')[0];
@@ -5,10 +18,85 @@ const nextButton = pagination.querySelectorAll('.btn')[1];
 const pageInfo = pagination.querySelector('.page-info');
 let currentPage = 1;
 
+//decode jwt payload in browser to read user's login
+function parseJwtPayload(token) {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(base64));
+    } catch {
+        return null;
+    }
+}
+
+function showLogin(message ='') {
+    localStorage.removeItem(TOKEN_KEY);
+    loginSection.hidden = false;
+    appContent.hidden = true;
+    userBar.hidden = true;
+    loginError.textContent = message;
+}
+
+function showApp(token) {
+    const payload = parseJwtPayload(token);
+    if(!payload) {
+        showLogin('Invalid token!');
+        return;
+    }
+
+    userLoginEl.textContent = payload.login;
+    loginSection.hidden = true;
+    appContent.hidden = false;
+    userBar.hidden = false;
+    loginError.textContent = '';
+
+    currentPage = 1;
+    loadPageProducts(currentPage);
+}
+
+loginForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    loginError.textContent = '';
+
+    try {
+        const response = await fetch('/auth', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({login: loginInput.value.trim(), password: passwordInput.value})
+        });
+
+         const data = await response.json();
+
+         if (!response.ok) {
+            loginError.textContent = data.error || 'Login failed';
+            return;
+        }
+
+        localStorage.setItem(TOKEN_KEY, data.token);
+        passwordInput.value = '';
+        showApp(data.token);
+    } catch {
+        loginError.textContent = 'Server connection error';
+    }
+});
 
 async function loadPageProducts(page) {
+
+    const token = localStorage.getItem(TOKEN_KEY);
+    if(!token) {
+        showLogin();
+        return;
+    }
+
     try{
-        const response = await fetch(`https://http-api-1.zavhorodnii.org/api/products?page=${page}&limit=10`);
+        const response = await fetch(`/api/products?page=${page}&limit=10`, {
+            headers: {Authorization: `Bearer ${token}`}
+        });
+
+        if(response.status === 401) {
+            showLogin('Session expired. Please sign in again.');
+            return;
+        }
 
         if(!response.ok) {
             throw new Error('Cannot load products!');
@@ -114,6 +202,10 @@ async function loadPageProducts(page) {
     
 }
 
+logoutBtn.addEventListener('click', () => {
+    showLogin();
+});
+
 prevButton.addEventListener('click', () => {
     currentPage--;
     loadPageProducts(currentPage);
@@ -124,4 +216,11 @@ nextButton.addEventListener('click', () => {
     loadPageProducts(currentPage);
 });
 
-loadPageProducts(currentPage);
+const savedToken = localStorage.getItem(TOKEN_KEY);
+if(savedToken) {
+    showApp(savedToken);
+} else {
+    showLogin();
+}
+
+// loadPageProducts(currentPage);
