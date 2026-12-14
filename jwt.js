@@ -42,7 +42,7 @@ export function verifyToken(token, secret, nowInSeconds) {
         if(typeof payload.exp !== 'number' || payload.exp <= nowInSeconds) { //reject if exp time is not number or already passed
             return null;
         }
-        return payload;
+        return payload; //{ login: ..., iat: ..., exp: ... }
     } catch {
         return null; //if json parsing fails
     }
