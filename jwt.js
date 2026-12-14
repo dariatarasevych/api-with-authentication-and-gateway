@@ -26,7 +26,7 @@ export function signToken(payload, secret){
 
 //verifies the jwt signature and exp time, returns payload or null
 export function verifyToken(token, secret, nowInSeconds) {
-    if(typeof token !== str) return null;
+    if(typeof token !== 'string') return null;
     const parts = token.split('.');
     if (parts.length !== 3) return null; //header, payload and signature
 
