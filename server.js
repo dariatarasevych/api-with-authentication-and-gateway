@@ -26,7 +26,7 @@ fastify.post('/auth', async(request, reply) => {
 async function requireAuth(request, reply){
     const authHeader = request.headers.authorization;
 
-    if(!authHeader || !authHeader.startsWith('Bearer')) {
+    if(!authHeader || !authHeader.startsWith('Bearer ')) {
         return reply.code(401).send({error: 'Missing or invalid Authorization header'});
     }
 
@@ -46,6 +46,9 @@ fastify.get('/api/*', {preHandler:requireAuth}, async(request, reply) => {
     const targetUrl = `${process.env.EXTERNAL_API_URL}${request.url}`;
     try {
         const response = await fetch(targetUrl);
+        if (!response.ok) {
+            return reply.code(502).send({ error: 'External API returned an error' });
+        }
         const data = await response.json();
         return reply.code(response.status).send(data);
     } catch (err){
