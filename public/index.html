@@ -16,6 +16,10 @@
         <a href="#">Brands</a>
         <a href="#">About</a>
       </nav>
+      <div id="user-bar" class="user-bar" hidden>
+        <span id="user-login"></span>
+        <button type="button" class="btn btn-sm" id="logout-btn">Logout</button>
+      </div>
       <button type="button" class="cart-btn" id="cart-btn">
         Cart <span class="badge" id="cart-count">0</span>
       </button>
@@ -24,16 +28,29 @@
 
   <main class="container">
 
-    <p id="status" class="status"></p>
+    <section id="login-section" class="login-card">
+      <h1>Sign In to TechShop</h1>
+      <form id="login-form" class="login-form">
+        <label>Login
+          <input type="text" id="login-input" required>
+        </label>
+        <label>Password
+          <input type="text" id="password-input" required>          
+        </label>
+        <p id="login-error" class="status error"></p>
+        <button type="submit" class="btn btn-primary">Sign In</button>
+      </form>  
+    </section>
 
-    <!-- Example markup for one product. Replace these static cards with ones rendered from the API. -->
-    <section id="products" class="products"></section> <!---I deleted this block of code after I wrote script.js-->
-
-    <nav class="pagination" id="pagination">
-      <button type="button" class="btn" disabled>← Prev</button>
-      <span class="page-info">Page 1 of 6</span>
-      <button type="button" class="btn">Next →</button>
-    </nav>
+    <div id="app-content" hidden>
+      <p id="status" class="status"></p>
+      <section id="products" class="products"></section>
+      <nav class="pagination" id="pagination">
+        <button type="button" class="btn" disabled>← Prev</button>
+        <span class="page-info">Page 1 of 6</span>
+        <button type="button" class="btn">Next →</button>
+      </nav>
+    </div>
   </main>
 
   <footer class="site-footer">
