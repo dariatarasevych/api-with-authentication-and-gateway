@@ -160,7 +160,7 @@ async function loadPageProducts(page) {
 
             const price = document.createElement('p');
             price.classList.add('price');
-            if(product.sale_price !== 0){
+            if(product.sale_price !== null){
                 const oldPrice = document.createElement('span');
                 oldPrice.className = 'old-price';
                 oldPrice.textContent = `$${product.price}`
